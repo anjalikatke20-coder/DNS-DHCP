@@ -1,0 +1,39 @@
+1. Executive Summary
+This project demonstrates the design and deployment of a dual-branch network. Each branch (Anudip and D2216) operates on its own subnet and is connected via a routed link. The core focus is the automation of IP addressing (DHCP) and the resolution of human-readable domain names (DNS) to ensure seamless communication across the entire infrastructure.
+2. Network Design & Topology
+The topology follows a hierarchical design connecting two Local Area Networks (LANs) via a Wide Area Network (WAN) link between two routers.
+Infrastructure Components:
+Routers (2911): Acts as the default gateway for each office and handles inter-office routing.
+Switches (2960): Provides Layer 2 connectivity for end devices and servers.
+Servers: Configured as multi-role hosts (DNS, DHCP, and HTTP).
+End Devices: PCs and Laptops representing office workstations.
+3. Configuration Details
+A. IP Addressing Table
+Device	Interface	IP Address	Subnet Mask	Default Gateway
+Anudip Router	Gig0/0 (LAN)	192.168.1.1	255.255.255.0	N/A
+Anudip Router	Gig0/1 (WAN)	10.0.0.1	255.255.255.252	N/A
+D2217 Router	Gig0/0 (LAN)	192.168.2.1	255.255.255.0	N/A
+D2217 Router	Gig0/1 (WAN)	10.0.0.2	255.255.255.252	N/A
+B. DHCP Configuration (Server-Side)
+The servers were configured to automatically assign IPs to eliminate manual entry errors:
+Pool Name: Office_Pool
+Excluded Addresses: 192.168.x.1 to 192.168.x.9 (Reserved for Gateways/Servers).
+DNS Assignment: Each client is automatically pointed to the local server for name resolution.
+C. DNS Configuration
+The following A-Records were added to the DNS service:
+Anudip.in $\rightarrow$ 192.168.1.2
+D2216.com $\rightarrow$ 192.168.2.2
+4. Implementation Commands (CLI)
+Example of the Static Routing used to connect the two offices:
+Bash
+# On Anudip Router
+Router(config)# ip route 192.168.2.0 255.255.255.0 10.0.0.2
+# On D2217 Router
+Router(config)# ip route 192.168.1.0 255.255.255.0 10.0.0.1
+5. Testing & Validation
+To ensure the project meets the requirements, the following tests were conducted:
+DHCP Verification: PC0 successfully obtained IP 192.168.1.10 via the DHCP server.
+Routing Verification: A successful ICMP Echo Request (Ping) was sent from the Anudip network to the D2216 network.
+DNS/Web Verification: Opening the browser on PC1 and entering Anudip.in successfully retrieved the web page hosted on the Anudip server.
+6. Conclusion
+The project successfully simulates a real-world office connectivity scenario. By implementing DHCP and DNS, the network is scalable and user-friendly, allowing employees to access resources by name rather than complex IP addresses.
